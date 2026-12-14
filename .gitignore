@@ -1,0 +1,12 @@
+# Data (CIC-IDS2017 is not redistributed here; see README for the download)
+data/
+# Local environment and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+results/cache/
+results_run.log
+results/cache_old/

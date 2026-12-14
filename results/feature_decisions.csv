@@ -1,0 +1,85 @@
+feature,decision,category,justification
+Flow ID,DROP,identifier,5-tuple identifier — memorises hosts/sockets
+Source IP,DROP,identifier,attacker/victim host identity (one attacker IP per scenario)
+Destination IP,DROP,identifier,victim host identity
+Source Port,DROP,identifier,"ephemeral port — random, or tool-specific"
+Destination Port,DROP,identifier,"service identity (80/21/22) — tells *which scenario*, not behaviour"
+Timestamp,DROP,identifier,"capture ordering — attacks run in known, scheduled time slots"
+Protocol,KEEP,flow feature,behavioural flow statistic
+Flow Duration,KEEP,flow feature,behavioural flow statistic
+Total Fwd Packets,KEEP,flow feature,behavioural flow statistic
+Total Backward Packets,KEEP,flow feature,behavioural flow statistic
+Total Length of Fwd Packets,KEEP,flow feature,behavioural flow statistic
+Total Length of Bwd Packets,KEEP,flow feature,behavioural flow statistic
+Fwd Packet Length Max,KEEP,flow feature,behavioural flow statistic
+Fwd Packet Length Min,KEEP,flow feature,behavioural flow statistic
+Fwd Packet Length Mean,KEEP,flow feature,behavioural flow statistic
+Fwd Packet Length Std,KEEP,flow feature,behavioural flow statistic
+Bwd Packet Length Max,KEEP,flow feature,behavioural flow statistic
+Bwd Packet Length Min,KEEP,flow feature,behavioural flow statistic
+Bwd Packet Length Mean,KEEP,flow feature,behavioural flow statistic
+Bwd Packet Length Std,KEEP,flow feature,behavioural flow statistic
+Flow Bytes/s,KEEP,flow feature,behavioural flow statistic
+Flow Packets/s,KEEP,flow feature,behavioural flow statistic
+Flow IAT Mean,KEEP,flow feature,behavioural flow statistic
+Flow IAT Std,KEEP,flow feature,behavioural flow statistic
+Flow IAT Max,KEEP,flow feature,behavioural flow statistic
+Flow IAT Min,KEEP,flow feature,behavioural flow statistic
+Fwd IAT Total,KEEP,flow feature,behavioural flow statistic
+Fwd IAT Mean,KEEP,flow feature,behavioural flow statistic
+Fwd IAT Std,KEEP,flow feature,behavioural flow statistic
+Fwd IAT Max,KEEP,flow feature,behavioural flow statistic
+Fwd IAT Min,KEEP,flow feature,behavioural flow statistic
+Bwd IAT Total,KEEP,flow feature,behavioural flow statistic
+Bwd IAT Mean,KEEP,flow feature,behavioural flow statistic
+Bwd IAT Std,KEEP,flow feature,behavioural flow statistic
+Bwd IAT Max,KEEP,flow feature,behavioural flow statistic
+Bwd IAT Min,KEEP,flow feature,behavioural flow statistic
+Fwd PSH Flags,KEEP,flow feature,behavioural flow statistic
+Bwd PSH Flags,DROP,constant on Train,zero variance - no information
+Fwd URG Flags,KEEP,flow feature,behavioural flow statistic
+Bwd URG Flags,DROP,constant on Train,zero variance - no information
+Fwd Header Length,KEEP,flow feature,behavioural flow statistic
+Bwd Header Length,KEEP,flow feature,behavioural flow statistic
+Fwd Packets/s,KEEP,flow feature,behavioural flow statistic
+Bwd Packets/s,KEEP,flow feature,behavioural flow statistic
+Min Packet Length,KEEP,flow feature,behavioural flow statistic
+Max Packet Length,KEEP,flow feature,behavioural flow statistic
+Packet Length Mean,KEEP,flow feature,behavioural flow statistic
+Packet Length Std,KEEP,flow feature,behavioural flow statistic
+Packet Length Variance,KEEP,flow feature,behavioural flow statistic
+FIN Flag Count,KEEP,flow feature,behavioural flow statistic
+SYN Flag Count,DROP,duplicate column,identical to 'Fwd PSH Flags'
+RST Flag Count,KEEP,flow feature,behavioural flow statistic
+PSH Flag Count,KEEP,flow feature,behavioural flow statistic
+ACK Flag Count,KEEP,flow feature,behavioural flow statistic
+URG Flag Count,KEEP,flow feature,behavioural flow statistic
+CWE Flag Count,DROP,duplicate column,identical to 'Fwd URG Flags'
+ECE Flag Count,KEEP,flow feature,behavioural flow statistic
+Down/Up Ratio,KEEP,flow feature,behavioural flow statistic
+Average Packet Size,KEEP,flow feature,behavioural flow statistic
+Avg Fwd Segment Size,DROP,duplicate column,identical to 'Fwd Packet Length Mean'
+Avg Bwd Segment Size,DROP,duplicate column,identical to 'Bwd Packet Length Mean'
+Fwd Header Length.1,DROP,duplicate column,identical to 'Fwd Header Length'
+Fwd Avg Bytes/Bulk,DROP,constant on Train,zero variance - no information
+Fwd Avg Packets/Bulk,DROP,constant on Train,zero variance - no information
+Fwd Avg Bulk Rate,DROP,constant on Train,zero variance - no information
+Bwd Avg Bytes/Bulk,DROP,constant on Train,zero variance - no information
+Bwd Avg Packets/Bulk,DROP,constant on Train,zero variance - no information
+Bwd Avg Bulk Rate,DROP,constant on Train,zero variance - no information
+Subflow Fwd Packets,DROP,duplicate column,identical to 'Total Fwd Packets'
+Subflow Fwd Bytes,KEEP,flow feature,behavioural flow statistic
+Subflow Bwd Packets,DROP,duplicate column,identical to 'Total Backward Packets'
+Subflow Bwd Bytes,KEEP,flow feature,behavioural flow statistic
+Init_Win_bytes_forward,DROP,leakage-prone,"TCP initial window = OS/tool fingerprint of the attacking machine (-1 sentinel when unseen); 2 fields alone reach a high Val PR-AUC -> host shortcut, not attack behaviour"
+Init_Win_bytes_backward,DROP,leakage-prone,same fingerprint on the victim/server side; changes whenever hosts or OS change
+act_data_pkt_fwd,KEEP,flow feature,behavioural flow statistic
+min_seg_size_forward,KEEP,flow feature,behavioural flow statistic
+Active Mean,KEEP,flow feature,behavioural flow statistic
+Active Std,KEEP,flow feature,behavioural flow statistic
+Active Max,KEEP,flow feature,behavioural flow statistic
+Active Min,KEEP,flow feature,behavioural flow statistic
+Idle Mean,KEEP,flow feature,behavioural flow statistic
+Idle Std,KEEP,flow feature,behavioural flow statistic
+Idle Max,KEEP,flow feature,behavioural flow statistic
+Idle Min,KEEP,flow feature,behavioural flow statistic
