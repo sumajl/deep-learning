@@ -11,6 +11,8 @@ Binary flow classification (BENIGN vs. ATTACK) on CIC-IDS2017 with:
 
 The full write-up with all outputs and figures is in **[`Assignment1_DLC.ipynb`](Assignment1_DLC.ipynb)**.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sumajl/deep-learning/blob/main/Assignment1_DLC.ipynb) — choose *Runtime → Change runtime type → T4 GPU*, then *Runtime → Run all* (the first cell downloads the data).
+
 ## Main result — held-out Test (mean ± std over seeds 42 / 1024 / 2026)
 
 | Model | PR-AUC | ROC-AUC | Precision | Recall | Macro F1 | Weighted F1 | FPR | Train (s) | ms / 1k flows | Params |

@@ -1,7 +1,6 @@
 """PyTorch residual MLP, imbalance-aware losses and an early-stopping trainer."""
 from __future__ import annotations
 
-import copy
 import random
 import time
 
@@ -78,10 +77,14 @@ def count_params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
 @torch.no_grad()
 def predict_logits(model: nn.Module, X: torch.Tensor, batch: int = 65536) -> np.ndarray:
     model.eval()
-    return torch.cat([model(X[i:i + batch]) for i in range(0, len(X), batch)]).numpy()
+    dev = next(model.parameters()).device
+    return torch.cat([model(X[i:i + batch].to(dev)).cpu() for i in range(0, len(X), batch)]).numpy()
 
 
 def predict_proba(model: nn.Module, X) -> np.ndarray:
@@ -95,14 +98,15 @@ def train_mlp(Xtr, ytr, Xva, yva, *, seed: int = 42, lr: float = 1e-3, weight_de
     """AdamW + cosine-annealed LR; early stopping on Validation PR-AUC with
     restoration of the best checkpoint. Returns (model, history, train_seconds)."""
     seed_everything(seed)
-    Xtr_t = torch.as_tensor(Xtr, dtype=torch.float32)
-    ytr_t = torch.as_tensor(ytr, dtype=torch.float32)
+    # On a GPU (e.g. Colab T4) the whole Train matrix fits in device memory; on CPU nothing moves.
+    Xtr_t = torch.as_tensor(Xtr, dtype=torch.float32).to(DEVICE)
+    ytr_t = torch.as_tensor(ytr, dtype=torch.float32).to(DEVICE)
     Xva_t = torch.as_tensor(Xva, dtype=torch.float32)
     yva_t = torch.as_tensor(yva, dtype=torch.float32)
 
     pos_weight = float((len(ytr) - ytr.sum()) / ytr.sum())
-    model = FlowMLP(Xtr.shape[1], width=width, dropout=dropout)
-    crit = make_loss(loss, pos_weight)
+    model = FlowMLP(Xtr.shape[1], width=width, dropout=dropout).to(DEVICE)
+    crit = make_loss(loss, pos_weight).to(DEVICE)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max_epochs, eta_min=lr * 0.01)
     gen = torch.Generator().manual_seed(seed)
@@ -112,7 +116,7 @@ def train_mlp(Xtr, ytr, Xva, yva, *, seed: int = 42, lr: float = 1e-3, weight_de
     t0 = time.perf_counter()
     for epoch in range(1, max_epochs + 1):
         model.train()
-        perm = torch.randperm(len(Xtr_t), generator=gen)
+        perm = torch.randperm(len(Xtr_t), generator=gen).to(DEVICE)
         tot, n = 0.0, 0
         for i in range(0, len(perm), batch):
             idx = perm[i:i + batch]
@@ -127,19 +131,23 @@ def train_mlp(Xtr, ytr, Xva, yva, *, seed: int = 42, lr: float = 1e-3, weight_de
             n += len(idx)
         sched.step()
         va_logits = torch.as_tensor(predict_logits(model, Xva_t))
-        va_loss = crit(va_logits, yva_t).item()
+        va_loss = crit.cpu()(va_logits, yva_t).item()
+        crit.to(DEVICE)
         va_ap = average_precision_score(yva, torch.sigmoid(va_logits).numpy())
         history.append({"epoch": epoch, "train_loss": tot / n, "val_loss": va_loss,
                         "val_pr_auc": va_ap, "lr": opt.param_groups[0]["lr"]})
         if verbose:
             print(f"ep {epoch:2d} train {tot / n:.4f} val {va_loss:.4f} AP {va_ap:.5f}")
         if va_ap > best_ap + 1e-5:
-            best_ap, best_state, best_epoch, bad = va_ap, copy.deepcopy(model.state_dict()), epoch, 0
+            best_ap, best_epoch, bad = va_ap, epoch, 0
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         else:
             bad += 1
             if bad >= patience:
                 break
     train_s = time.perf_counter() - t0
+    # Return a CPU model so callers (pickling, sklearn-style scoring) never depend on the device.
+    model = model.cpu()
     model.load_state_dict(best_state)
     model.eval()
     for h in history:

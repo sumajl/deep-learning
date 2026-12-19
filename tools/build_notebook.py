@@ -32,7 +32,31 @@ md(r"""
 
 **Compute constraints.** AMD Ryzen 5 5500U (6 cores / 12 threads), 7.3 GB RAM (≈2.5 GB free in practice), no GPU, Windows 11, Python 3.13, PyTorch 2.15 (CPU). The **full** dataset is used: features are held as float32 (duplicates are detected on exactly this model-input precision), so no row subsampling is needed for the final models. Only hyper-parameter *search* uses a fixed-seed 300k-row stratified subsample of Train (documented in §B1).
 
-**Generative-AI disclosure.** An AI coding assistant (Anthropic Claude) was used to draft code and text. All design choices, numbers and conclusions were checked against the executed outputs in this notebook; the team can explain and defend every cell.
+**Running on Google Colab.** Open via the badge in the README, choose *Runtime → Change runtime type → T4 GPU*, then *Runtime → Run all*. The next cell clones the repository, installs the missing packages and downloads the 8 CIC-IDS2017 parquet files (≈ 291 MB); locally it does nothing. The MLP trains on the GPU when one is present.
+""")
+
+code(r"""
+# Google Colab setup (skipped when run locally): code + dependencies + CIC-IDS2017 parquet files.
+import os, sys, subprocess, urllib.request
+if "google.colab" in sys.modules:
+    REPO = "/content/deep-learning"
+    if not os.path.isdir(REPO):
+        subprocess.run(["git", "clone", "-q", "https://github.com/sumajl/deep-learning.git", REPO], check=True)
+    os.chdir(REPO)
+    sys.path.insert(0, REPO)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pyarrow", "seaborn"], check=True)
+    from dlc.data import CAPTURES
+    os.makedirs("data/raw", exist_ok=True)
+    BASE = "https://huggingface.co/datasets/bvsam/cic-ids-2017/resolve/main/traffic_labels/"
+    for name in CAPTURES:
+        f = f"data/raw/{name}.pcap_ISCX.csv.parquet"
+        if not os.path.exists(f):
+            print("downloading", os.path.basename(f))
+            urllib.request.urlretrieve(BASE + os.path.basename(f), f)
+    import torch
+    print("GPU:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none (Runtime > Change runtime type > T4 GPU)")
+else:
+    print("local run - Colab setup skipped")
 """)
 
 code(r"""
