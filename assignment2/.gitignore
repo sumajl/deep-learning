@@ -3,3 +3,4 @@ __pycache__/
 live_*.csv
 submission/
 figures/defence_*.png
+report/
