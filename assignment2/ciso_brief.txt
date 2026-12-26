@@ -1,0 +1,7 @@
+**To the CISO: deploy the log detector, hold back the URL detector.**
+
+The log detector found 99% of the failing storage blocks in our test, with about 5 false alarms per 10,000 blocks. One analyst can check every alert, so it can go live now.
+
+The URL detector should not block mail yet. It scores almost perfectly on the public dataset, but it learned how legitimate links are written there, not what phishing looks like. Per 10,000 emails we expect about 5 false alarms if every link is a bare home page, but nearly 10,000 once ordinary links carry a path. An attacker can evade it with any new `https://www.` address.
+
+Next step: collect one month of legitimate links from our own gateway, strip `https://` and `www.`, retrain, and run the detector silently before it blocks anything.

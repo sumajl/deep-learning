@@ -39,3 +39,17 @@ jobs:
           code = sum(c.cell_type == "code" for c in nb.cells)
           print(f"notebook OK: {len(nb.cells)} cells, {code} code cells")
           PY
+
+      - name: Assignment 2 - predict.py reproduces the saved scores
+        working-directory: assignment2
+        run: |
+          python predict.py redteam_urls.csv /tmp/urls.csv
+          python predict.py blocks_sample.csv /tmp/blocks.csv
+          python - <<'PY'
+          import numpy as np
+          import pandas as pd
+          for new, saved in (("/tmp/urls.csv", "results/redteam_scored.csv"), ("/tmp/blocks.csv", "results/blocks_sample_scored.csv")):
+              a, b = pd.read_csv(new), pd.read_csv(saved)
+              assert np.allclose(a.score, b.score, atol=1e-4) and (a.alert == b.alert).all(), saved
+              print(saved, "reproduced,", len(a), "rows")
+          PY

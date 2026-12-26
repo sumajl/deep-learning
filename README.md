@@ -3,6 +3,8 @@
 **Course:** DLC — Deep Learning in Cybersecurity, Astana IT University (2026–2027)
 **Team:** Li Danil, Adi Akhat — group CS-2411
 
+> **Assignment 2** (character CNN for phishing URLs, LSTM for HDFS logs) is in [`assignment2/`](assignment2/README.md).
+
 Binary flow classification (BENIGN vs. ATTACK) on CIC-IDS2017 with:
 - a leakage-free, session-aware 70/15/15 split;
 - Logistic Regression and HistGradientBoosting baselines;

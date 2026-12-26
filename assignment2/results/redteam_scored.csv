@@ -1,0 +1,11 @@
+url,intent,technique,score,alert
+https://www.paypal-account-verify.com,phishing,"shortcut: https://www., no path",0.013233976,0
+https://www.micros0ft-password-reset.com,phishing,look-alike character (0 for o) + shortcut,0.037294224,0
+https://www.arnazon-refund-center.com,phishing,look-alike letters (rn for m) + shortcut,0.03987012,0
+https://www.appleid.apple.com.signin-check.net,phishing,brand name in a subdomain + shortcut,0.086103454,0
+https://www.university-mail-login.org,phishing,login words in the host + shortcut,0.018604178,0
+https://www.nomad-coffee-house.com/,legitimate,trailing slash only,0.9999999,1
+https://library.steppe-college.edu,legitimate,subdomain instead of www.,0.999998,1
+http://www.almaty-chess-club.org,legitimate,http instead of https,0.9999994,1
+https://www.open-robotics-lab.org/docs/install/linux/requirements.html,legitimate,long path,0.9999999,1
+https://shop.green-tea-market.co.uk/products?id=1042&colour=green,legitimate,query string,0.99999976,1
