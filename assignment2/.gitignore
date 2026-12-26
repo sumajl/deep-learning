@@ -1,0 +1,4 @@
+data/
+__pycache__/
+live_*.csv
+submission/
