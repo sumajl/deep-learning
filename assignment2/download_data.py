@@ -5,6 +5,8 @@ HDFS_v1: Loghub on Zenodo, record 8196385. The archive is 186 MB, but we need on
 files from its preprocessed/ folder, so we read just those parts with HTTP range requests.
 """
 import io
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -17,13 +19,33 @@ URL_CSV = DATA / "phiusiil" / "PhiUSIIL_Phishing_URL_Dataset.csv"
 HDFS_FILES = ["Event_traces.csv", "anomaly_label.csv", "HDFS.log_templates.csv"]
 
 
+give_up_at = None      # optional time.monotonic() value after which no new request is sent
+
+
+def fetch(url, headers=None, tries=5):
+    """GET with retries: public data servers sometimes answer 5xx or time out. Returns (body, headers)."""
+    for attempt in range(1, tries + 1):
+        left = 60 if give_up_at is None else min(60, give_up_at - time.monotonic())
+        if left <= 0:
+            raise TimeoutError("the data server is too slow")
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=left) as r:
+                return r.read(), r.headers
+        except OSError as error:                 # HTTPError, URLError and timeouts are all OSError
+            permanent = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
+            if permanent or attempt == tries:
+                raise
+            print(f"  {error}; retry {attempt} of {tries - 1} in {3 * attempt} s")
+            time.sleep(3 * attempt)
+
+
 class HttpFile(io.RawIOBase):
     """A read-only, seekable view of a remote file, so zipfile can open it without a full download."""
 
     def __init__(self, url):
         self.url, self.pos = url, 0
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": "bytes=0-0"})) as r:
-            self.size = int(r.headers["Content-Range"].split("/")[1])
+        _, headers = fetch(url, {"Range": "bytes=0-0"})
+        self.size = int(headers["Content-Range"].split("/")[1])
 
     def seekable(self):
         return True
@@ -42,9 +64,7 @@ class HttpFile(io.RawIOBase):
         n = min(len(buffer), self.size - self.pos)
         if n <= 0:
             return 0
-        rng = {"Range": f"bytes={self.pos}-{self.pos + n - 1}"}
-        with urllib.request.urlopen(urllib.request.Request(self.url, headers=rng)) as r:
-            data = r.read()
+        data, _ = fetch(self.url, {"Range": f"bytes={self.pos}-{self.pos + n - 1}"})
         buffer[: len(data)] = data
         self.pos += len(data)
         return len(data)
@@ -55,8 +75,8 @@ def download_urls():
         return
     print("downloading PhiUSIIL (15 MB) ...")
     URL_CSV.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(UCI_ZIP) as r:
-        zipfile.ZipFile(io.BytesIO(r.read())).extractall(URL_CSV.parent)
+    body, _ = fetch(UCI_ZIP)
+    zipfile.ZipFile(io.BytesIO(body)).extractall(URL_CSV.parent)
 
 
 def download_hdfs():
